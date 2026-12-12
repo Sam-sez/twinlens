@@ -2,6 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const path = require('path');
+const fs = require('fs');
 const { pool, migrate } = require('./db');
 
 const app = express();
@@ -9,8 +10,179 @@ const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'change-this-secret';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'changeme';
 
+const BUSINESS_NAME = 'Twin Shots Graphics';
+const PUBLIC_DIR = path.join(__dirname, 'public');
+const INDEX_PATH = path.join(PUBLIC_DIR, 'index.html');
+const INDEX_TEMPLATE = fs.readFileSync(INDEX_PATH, 'utf8');
+const INDEX_LAST_MODIFIED = fs.statSync(INDEX_PATH).mtime.toISOString().slice(0, 10);
+
+// Behind Render/Railway/Heroku style proxies, so req.protocol reports https correctly.
+app.set('trust proxy', true);
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
+
+// ---------- SEO ----------
+// The public address of the site, used for canonical links, Open Graph and the sitemap.
+// Set SITE_URL (e.g. https://twinshotsgraphics.com) in production; otherwise it is worked
+// out from the incoming request.
+function siteUrl(req) {
+  const fromEnv = (process.env.SITE_URL || '').trim();
+  const base = fromEnv || `${req.protocol}://${req.get('host')}`;
+  return base.replace(/\/+$/, '');
+}
+
+function escapeAttr(value) {
+  return String(value).replace(/[&<>"']/g, ch => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+  ));
+}
+
+const FOUNDER_DEFAULTS = {
+  founder_1_name: 'Clive Makalicha',
+  founder_2_name: 'Lucky Mukubonda'
+};
+
+// Short cache so the homepage doesn't hit the database on every visit.
+let seoCache = { at: 0, data: null };
+async function loadSeoData() {
+  if (seoCache.data && Date.now() - seoCache.at < 5 * 60 * 1000) return seoCache.data;
+  try {
+    const [settingsRes, servicesRes] = await Promise.all([
+      pool.query('SELECT key, value FROM settings'),
+      pool.query('SELECT title, subtitle, price_label FROM services ORDER BY sort_order ASC, created_at ASC')
+    ]);
+    const settings = {};
+    settingsRes.rows.forEach(r => { settings[r.key] = r.value; });
+    seoCache = { at: Date.now(), data: { settings, services: servicesRes.rows } };
+  } catch (err) {
+    console.error('SEO data lookup failed, using defaults:', err.message);
+    seoCache = { at: Date.now(), data: seoCache.data || { settings: {}, services: [] } };
+  }
+  return seoCache.data;
+}
+
+function buildJsonLd(base, ogImage, { settings, services }) {
+  const founders = [1, 2].map(n => ({
+    '@type': 'Person',
+    name: settings[`founder_${n}_name`] || FOUNDER_DEFAULTS[`founder_${n}_name`],
+    jobTitle: settings[`founder_${n}_role`] || 'Photographer & Co-Founder'
+  }));
+
+  const business = {
+    '@context': 'https://schema.org',
+    '@type': 'ProfessionalService',
+    '@id': `${base}/#business`,
+    name: BUSINESS_NAME,
+    description: 'Photography, videography and graphic design studio in Mongu, Zambia, offering party, engagement and graduation vlogs, advertising production, graphic design and social media management.',
+    url: `${base}/`,
+    image: ogImage,
+    logo: `${base}/apple-touch-icon.png`,
+    telephone: '+260977750399',
+    priceRange: 'K50 – K200',
+    currenciesAccepted: 'ZMW',
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Mongu',
+      addressRegion: 'Western Province',
+      addressCountry: 'ZM'
+    },
+    areaServed: [
+      { '@type': 'City', name: 'Mongu' },
+      { '@type': 'Country', name: 'Zambia' }
+    ],
+    founder: founders,
+    contactPoint: [
+      { '@type': 'ContactPoint', telephone: '+260977750399', contactType: 'customer service', name: founders[0].name, areaServed: 'ZM' },
+      { '@type': 'ContactPoint', telephone: '+260779880167', contactType: 'customer service', name: founders[1].name, areaServed: 'ZM' }
+    ],
+    knowsAbout: ['Photography', 'Videography', 'Event vlogs', 'Graphic design', 'Social media management']
+  };
+
+  if (services.length) {
+    business.hasOfferCatalog = {
+      '@type': 'OfferCatalog',
+      name: 'Services',
+      itemListElement: services.map(s => ({
+        '@type': 'Offer',
+        itemOffered: {
+          '@type': 'Service',
+          name: s.title,
+          ...(s.subtitle ? { description: s.subtitle } : {})
+        },
+        ...(s.price_label ? { description: s.price_label } : {})
+      }))
+    };
+  }
+
+  const website = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${base}/#website`,
+    name: BUSINESS_NAME,
+    url: `${base}/`,
+    publisher: { '@id': `${base}/#business` },
+    inLanguage: 'en'
+  };
+
+  // Escape "<" so nothing in the data can close the <script> tag early.
+  return JSON.stringify([business, website]).replace(/</g, '\\u003c');
+}
+
+async function renderIndex(req, res) {
+  const base = siteUrl(req);
+  const ogImage = (process.env.OG_IMAGE_URL || '').trim() || `${base}/og-image.png`;
+  const data = await loadSeoData();
+  const html = INDEX_TEMPLATE
+    .replace(/%%SITE_URL%%/g, escapeAttr(base))
+    .replace(/%%OG_IMAGE%%/g, escapeAttr(ogImage))
+    .replace('%%JSON_LD%%', buildJsonLd(base, ogImage, data));
+  res.set('Cache-Control', 'no-cache');
+  res.type('html').send(html);
+}
+
+app.get(['/', '/index.html'], renderIndex);
+
+app.get('/robots.txt', (req, res) => {
+  res.type('text/plain').send(
+    [
+      'User-agent: *',
+      'Allow: /',
+      'Disallow: /admin.html',
+      'Disallow: /api/',
+      '',
+      `Sitemap: ${siteUrl(req)}/sitemap.xml`,
+      ''
+    ].join('\n')
+  );
+});
+
+app.get('/sitemap.xml', (req, res) => {
+  const base = escapeAttr(siteUrl(req));
+  res.type('application/xml').send(
+`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>${base}/</loc>
+    <lastmod>${INDEX_LAST_MODIFIED}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>
+`);
+});
+
+// Keep the admin panel and the API out of search results.
+app.use(['/admin.html', '/api'], (req, res, next) => {
+  res.set('X-Robots-Tag', 'noindex, nofollow');
+  next();
+});
+
+// When the admin edits founders or services, refresh the homepage's structured data.
+app.use(['/api/settings', '/api/services'], (req, res, next) => {
+  if (req.method !== 'GET') res.on('finish', () => { seoCache.at = 0; });
+  next();
+});
+
+app.use(express.static(PUBLIC_DIR, { index: false }));
 
 // ---------- AUTH ----------
 function requireAuth(req, res, next) {
@@ -205,7 +377,7 @@ app.delete('/api/services/:id', requireAuth, async (req, res) => {
 // ---------- START ----------
 migrate()
   .then(() => {
-    app.listen(PORT, () => console.log(`TwinLens Studio running on port ${PORT}`));
+    app.listen(PORT, () => console.log(`${BUSINESS_NAME} running on port ${PORT}`));
   })
   .catch((err) => {
     console.error('Failed to run migrations', err);

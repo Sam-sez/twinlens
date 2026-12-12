@@ -1,5 +1,13 @@
 const TOKEN_KEY = 'twinlens_admin_token';
 
+// Escapes text before it is put into HTML. Booking details come from the public form,
+// so without this someone could submit a "name" that runs code inside the admin panel.
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+  ));
+}
+
 function getToken() { return localStorage.getItem(TOKEN_KEY); }
 function setToken(t) { localStorage.setItem(TOKEN_KEY, t); }
 function clearToken() { localStorage.removeItem(TOKEN_KEY); }
@@ -99,15 +107,15 @@ async function loadBookingsAdmin() {
     row.innerHTML = `
       <div style="display:flex; justify-content:between; align-items:flex-start; border-bottom:1px solid var(--line); padding-bottom:12px; width:100%;">
         <div style="flex-grow:1;">
-          <h4 style="font-size:20px; color:var(--bone); margin:0;">${item.client_name}</h4>
-          <p style="color:var(--gold); font-family:'JetBrains Mono'; font-size:12px; margin:4px 0 0 0; text-transform:uppercase; letter-spacing:0.04em;">${item.service_id} — ${item.layout_label}</p>
+          <h4 style="font-size:20px; color:var(--bone); margin:0;">${esc(item.client_name)}</h4>
+          <p style="color:var(--gold); font-family:'JetBrains Mono'; font-size:12px; margin:4px 0 0 0; text-transform:uppercase; letter-spacing:0.04em;">${esc(item.service_id)} — ${esc(item.layout_label)}</p>
         </div>
-        <strong style="color:var(--bone); font-family:'JetBrains Mono'; font-size:16px; white-space:nowrap; margin-left:16px;">${item.calculated_cost}</strong>
+        <strong style="color:var(--bone); font-family:'JetBrains Mono'; font-size:16px; white-space:nowrap; margin-left:16px;">${esc(item.calculated_cost)}</strong>
       </div>
       <div style="font-size:14px; color:var(--stone); line-height:1.6; width:100%;">
-        <p style="margin:4px 0;">📱 Line: <a href="tel:${item.client_phone}" style="color:var(--gold); text-decoration:none; font-weight:600;">${item.client_phone}</a></p>
-        ${item.client_email ? `<p style="margin:4px 0;">✉️ Email: ${item.client_email}</p>` : ''}
-        ${item.custom_notes ? `<div style="background:rgba(212,162,76,0.06); border-left:3px solid var(--gold); padding:12px; margin-top:10px; font-size:13px; color:var(--bone); border-radius:0 4px 4px 0;"><b>Custom Requirements:</b><br>${item.custom_notes}</div>` : ''}
+        <p style="margin:4px 0;">📱 Line: <a href="tel:${esc(item.client_phone.replace(/[^\d+]/g, ''))}" style="color:var(--gold); text-decoration:none; font-weight:600;">${esc(item.client_phone)}</a></p>
+        ${item.client_email ? `<p style="margin:4px 0;">✉️ Email: ${esc(item.client_email)}</p>` : ''}
+        ${item.custom_notes ? `<div style="background:rgba(212,162,76,0.06); border-left:3px solid var(--gold); padding:12px; margin-top:10px; font-size:13px; color:var(--bone); border-radius:0 4px 4px 0;"><b>Custom Requirements:</b><br>${esc(item.custom_notes)}</div>` : ''}
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px; width:100%;">
         <span style="font-size:11px; color:var(--stone); font-family:'JetBrains Mono';">${timestamp}</span>
@@ -275,10 +283,10 @@ async function loadServicesAdmin() {
     row.className = 'admin-list-item';
     row.innerHTML = `
       <div class="row-left">
-        ${item.image_url ? `<img src="${item.image_url}" alt="${item.title}">` : `<div style="width:56px;height:56px;border-radius:4px;background:var(--panel);border:1px solid var(--line);flex-shrink:0;"></div>`}
+        ${item.image_url ? `<img src="${esc(item.image_url)}" alt="${esc(item.title)}">` : `<div style="width:56px;height:56px;border-radius:4px;background:var(--panel);border:1px solid var(--line);flex-shrink:0;"></div>`}
         <div class="text">
-          <p>${item.title}${item.price_label ? ' — ' + item.price_label : ''}</p>
-          <span class="meta">${item.subtitle || 'No subtitle set'}</span>
+          <p>${esc(item.title)}${item.price_label ? ' — ' + esc(item.price_label) : ''}</p>
+          <span class="meta">${esc(item.subtitle || 'No subtitle set')}</span>
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-shrink:0;">
@@ -385,8 +393,8 @@ async function loadGalleryAdmin() {
     row.className = 'admin-list-item';
     row.innerHTML = `
       <div class="row-left">
-        <img src="${item.image_url}" alt="">
-        <div class="text"><p>${item.title || '(untitled)'}</p><span class="meta">${item.description || ''}</span></div>
+        <img src="${esc(item.image_url)}" alt="">
+        <div class="text"><p>${esc(item.title || '(untitled)')}</p><span class="meta">${esc(item.description)}</span></div>
       </div>
       <button class="btn-delete" data-id="${item.id}">Delete</button>
     `;
@@ -423,7 +431,7 @@ async function loadTestimonialsAdmin() {
     row.className = 'admin-list-item';
     row.innerHTML = `
       <div class="row-left">
-        <div class="text"><p>"${item.quote}"</p><span class="meta">${item.client_name}${item.event_label ? ', ' + item.event_label : ''}</span></div>
+        <div class="text"><p>"${esc(item.quote)}"</p><span class="meta">${esc(item.client_name)}${item.event_label ? ', ' + esc(item.event_label) : ''}</span></div>
       </div>
       <button class="btn-delete" data-id="${item.id}">Delete</button>
     `;
@@ -464,7 +472,7 @@ async function loadPackagesAdmin() {
     row.className = 'admin-list-item';
     row.innerHTML = `
       <div class="row-left">
-        <div class="text"><p>${item.title} — ${item.price || 'no price set'}</p><span class="meta">${item.duration || ''}</span></div>
+        <div class="text"><p>${esc(item.title)} — ${esc(item.price || 'no price set')}</p><span class="meta">${esc(item.duration)}</span></div>
       </div>
       <button class="btn-delete" data-id="${item.id}">Delete</button>
     `;

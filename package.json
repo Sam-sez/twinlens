@@ -1,7 +1,7 @@
 {
-  "name": "twinlens-studio",
+  "name": "twin-shots-graphics",
   "version": "1.0.0",
-  "description": "TwinLens Studio — full stack photography portfolio site with admin panel",
+  "description": "Twin Shots Graphics — full stack photography portfolio site with admin panel",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

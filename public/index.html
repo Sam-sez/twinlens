@@ -3,7 +3,48 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TwinLens Studio — Photography in Mongu</title>
+
+  <!-- PRIMARY SEO -->
+  <title>Twin Shots Graphics | Photography &amp; Videography in Mongu, Zambia</title>
+  <meta name="description" content="Twin Shots Graphics is a photography and videography studio in Mongu, Zambia: party, engagement and graduation vlogs, advertising, graphic design and social media management. Book online.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="Twin Shots Graphics">
+  <link rel="canonical" href="%%SITE_URL%%/">
+  <meta name="theme-color" content="#0B0B0A">
+
+  <!-- LOCAL / GEO SIGNALS -->
+  <meta name="geo.region" content="ZM-01">
+  <meta name="geo.placename" content="Mongu, Zambia">
+
+  <!-- OPEN GRAPH (Facebook, WhatsApp, LinkedIn, etc.) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Twin Shots Graphics">
+  <meta property="og:title" content="Twin Shots Graphics | Photography &amp; Videography in Mongu">
+  <meta property="og:description" content="Two photographers, one brand. Party, engagement and graduation vlogs, advertising, graphic design and social media management in Mongu, Zambia.">
+  <meta property="og:url" content="%%SITE_URL%%/">
+  <meta property="og:image" content="%%OG_IMAGE%%">
+  <meta property="og:image:secure_url" content="%%OG_IMAGE%%">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Twin Shots Graphics: photography and videography studio in Mongu, Zambia">
+  <meta property="og:locale" content="en_GB">
+
+  <!-- TWITTER / X CARD -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Twin Shots Graphics | Photography &amp; Videography in Mongu">
+  <meta name="twitter:description" content="Two photographers, one brand. Vlogs, advertising, graphic design and social media management in Mongu, Zambia.">
+  <meta name="twitter:image" content="%%OG_IMAGE%%">
+  <meta name="twitter:image:alt" content="Twin Shots Graphics: photography and videography studio in Mongu, Zambia">
+
+  <!-- ICONS -->
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+
+  <!-- STRUCTURED DATA (filled in by the server) -->
+  <script type="application/ld+json">%%JSON_LD%%</script>
+
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,26 +53,34 @@
 </head>
 <body>
 
+  <a class="skip-link" href="#main">Skip to content</a>
+
   <!-- NAVIGATION -->
-  <nav>
-    <div class="logo-mark">
-      <div class="rings"><span></span><span></span></div>
-      TWINLENS
-    </div>
-    <div class="nav-links">
+  <nav id="siteNav" aria-label="Main">
+    <a class="logo-mark" href="#main" aria-label="Twin Shots Graphics, back to top">
+      <div class="rings" aria-hidden="true"><span></span><span></span></div>
+      TWIN SHOTS
+    </a>
+    <div class="nav-links" id="navLinks">
       <a href="#services">Services</a>
       <a href="#gallery">Recent Frames</a>
     </div>
-    <button class="nav-cta" onclick="toggleBookingOverlay()">Place bookings</button>
+    <div class="nav-actions">
+      <button class="nav-cta" type="button" onclick="toggleBookingOverlay()">Place bookings</button>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+        <span></span><span></span>
+      </button>
+    </div>
   </nav>
 
   <!-- HERO SECTION -->
-  <main class="hero">
+  <main id="main">
+  <header class="hero">
     <div class="hero-half left">
       <div class="hero-frame" style="background-image: url('1000864257.png'); background-position: 25% center;"></div>
       <div class="tag">Photographer <b>One</b> ── Portraiture</div>
     </div>
-    
+
     <div class="hero-half right">
       <div class="hero-frame" style="background-image: url('1000864257.png'); background-position: 75% center;"></div>
       <div class="tag">Photographer <b>Two</b> ── Editorial</div>
@@ -41,50 +90,50 @@
 
     <div class="hero-center">
       <h1>Two Heads.<br><em>One Brand.</em></h1>
-      <p>TwinLens Studio — a photography partnership based in Mongu, capturing weddings, portraits, and editorial stories in one shared visual voice.</p>
+      <p>Twin Shots Graphics — a photography partnership based in Mongu, capturing weddings, portraits, and editorial stories in one shared visual voice.</p>
     </div>
 
-    <div class="scroll-cue">Scroll ↓</div>
-  </main>
+    <a class="scroll-cue" href="#founders">Scroll ↓</a>
+  </header>
 
   <!-- MEET THE FOUNDERS -->
-  <section class="founders-section">
+  <section id="founders" class="founders-section reveal">
     <div class="section-head">
       <div>
         <span class="eyebrow">The Studio</span>
         <h2>Meet the Founders</h2>
       </div>
-      <p>Two photographers, one shared frame. Get to know the eyes behind TwinLens.</p>
+      <p>Two photographers, one shared frame. Get to know the eyes behind Twin Shots Graphics.</p>
     </div>
 
     <div class="founders-grid">
-      <div class="founder-card">
-        <div class="founder-photo-frame ring-gold" data-img-key="founder_1_photo"></div>
+      <article class="founder-card">
+        <div class="founder-photo-frame ring-gold" data-img-key="founder_1_photo" role="img" aria-label="Portrait of Clive Makalicha"></div>
         <h3 id="founder1Name">Clive Makalicha</h3>
         <span class="founder-role" id="founder1Role">Photographer &amp; Co-Founder</span>
         <p id="founder1Bio">Clive leads with a technical eye — precise framing, clean light, and a steady hand under pressure. He's the one making sure every shot is sharp before it's ever called beautiful.</p>
         <a class="founder-line" href="tel:+260977750399">📞 +260 977 750 399</a>
-      </div>
+      </article>
 
-      <div class="founder-card">
-        <div class="founder-photo-frame ring-bone" data-img-key="founder_2_photo"></div>
+      <article class="founder-card">
+        <div class="founder-photo-frame ring-bone" data-img-key="founder_2_photo" role="img" aria-label="Portrait of Lucky Mukubonda"></div>
         <h3 id="founder2Name">Lucky Mukubonda</h3>
         <span class="founder-role" id="founder2Role">Photographer &amp; Co-Founder</span>
         <p id="founder2Bio">Lucky brings the artistic instinct — reading a room, chasing a fleeting moment, and finding the emotion inside the frame. He's the reason your gallery feels like a story, not just a set of photos.</p>
         <a class="founder-line" href="tel:+260779880167">📞 +260 779 880 167</a>
-      </div>
+      </article>
     </div>
   </section>
 
   <!-- INTRO SECTION -->
-  <section id="services" class="intro">
+  <section id="services" class="intro reveal">
     <div class="intro-grid">
       <div class="intro-copy">
         <span class="eyebrow">Our Philosophy</span>
         <h2>Two eyes. One shared vision.</h2>
         <p>We combine our individual creative perspectives to bring out the true depth of your moments. Whether it's the chaotic energy of a live celebration or a highly styled commercial shoot, we keep our frames warm, intentional, and deeply focused on the story you are trying to tell.</p>
       </div>
-      <div class="venn">
+      <div class="venn" aria-hidden="true">
         <div class="circle a">Technical</div>
         <div class="circle b">Artistic</div>
       </div>
@@ -92,32 +141,41 @@
   </section>
 
   <!-- CLICKABLE HOMEPAGE EXPERTISE TILES -->
-  <section class="services-section">
+  <section class="services-section reveal" aria-labelledby="servicesHeading">
     <div class="section-head">
       <div>
         <span class="eyebrow">Expertise</span>
-        <h2>Core Creative Formats</h2>
+        <h2 id="servicesHeading">Core Creative Formats</h2>
       </div>
       <p>Tap any format below to configure your project layout and instantly calculate session rates.</p>
     </div>
-    
+
     <div class="services-grid" id="servicesGrid">
       <!-- Populated dynamically by main.js from /api/services -->
+      <div class="service-card skeleton" aria-hidden="true"><div class="service-card-image"></div><div class="service-card-body"><h3>&nbsp;</h3></div></div>
+      <div class="service-card skeleton" aria-hidden="true"><div class="service-card-image"></div><div class="service-card-body"><h3>&nbsp;</h3></div></div>
+      <div class="service-card skeleton" aria-hidden="true"><div class="service-card-image"></div><div class="service-card-body"><h3>&nbsp;</h3></div></div>
     </div>
   </section>
 
   <!-- SWIPABLE RECENT FRAMES GALLERY SECTION -->
-  <section id="gallery" class="recent-frames-section">
+  <section id="gallery" class="recent-frames-section reveal" aria-labelledby="galleryHeading">
     <div class="section-head">
       <div>
         <span class="eyebrow">Portfolio</span>
-        <h2>Have a look at our recent frames</h2>
+        <h2 id="galleryHeading">Have a look at our recent frames</h2>
       </div>
-      <p>Swipe horizontally to browse through our latest lifestyle selections, client milestones, and creative frames.</p>
+      <div class="gallery-head-side">
+        <p>Swipe horizontally to browse through our latest lifestyle selections, client milestones, and creative frames.</p>
+        <div class="gallery-arrows">
+          <button type="button" class="gallery-arrow" data-dir="-1" aria-label="Previous photos">←</button>
+          <button type="button" class="gallery-arrow" data-dir="1" aria-label="Next photos">→</button>
+        </div>
+      </div>
     </div>
 
-    <!-- Horizontal Track Map (Ready for dynamic admin uploads loop later) -->
-    <div class="gallery-container">
+    <!-- Horizontal Track Map (replaced by admin uploads when there are any) -->
+    <div class="gallery-container" id="galleryContainer" tabindex="0" aria-label="Recent work gallery, scroll sideways">
       <div class="gallery-track">
         <div class="gallery-item" style="background-image: url('1000864257.png');"></div>
         <div class="gallery-item" style="background-image: url('1000864257.png');"></div>
@@ -129,27 +187,28 @@
 
     <!-- Classic High-Contrast Call to Action -->
     <div class="footer-cta-container">
-      <button class="shoot-with-us-btn" onclick="toggleBookingOverlay()">Let us shoot something together</button>
+      <button class="shoot-with-us-btn" type="button" onclick="toggleBookingOverlay()">Let us shoot something together</button>
     </div>
   </section>
+  </main>
 
   <!-- FOOTER -->
   <footer>
-    <div>&copy; 2026 TwinLens Studio. All rights reserved.</div>
+    <div>&copy; 2026 Twin Shots Graphics. All rights reserved.</div>
     <div class="footer-contacts">
       <a href="tel:+260977750399">Clive — +260 977 750 399</a>
       <a href="tel:+260779880167">Lucky — +260 779 880 167</a>
     </div>
-    <div>TwinLens Studio — Mongu</div>
+    <address>Twin Shots Graphics — Mongu, Zambia</address>
   </footer>
 
   <!-- SMOOTH CINEMATIC SLIDE-OUT BOOKING ENGINE PANELS -->
-  <div class="booking-overlay" id="bookingOverlay">
-    <div class="booking-panel">
-      
+  <div class="booking-overlay" id="bookingOverlay" aria-hidden="true">
+    <div class="booking-panel" role="dialog" aria-modal="true" aria-labelledby="bookingTitle">
+
       <div class="panel-header">
-        <span class="eyebrow">TwinLens Booking System</span>
-        <button class="close-btn" onclick="toggleBookingOverlay()">✕ Close</button>
+        <span class="eyebrow" id="bookingTitle">Twin Shots Booking System</span>
+        <button class="close-btn" type="button" onclick="toggleBookingOverlay()">✕ Close</button>
       </div>
 
       <div class="progress-bar">
@@ -160,32 +219,32 @@
       <div class="booking-step active" id="step1">
         <h3 class="step-title">Select a <em>Service</em></h3>
         <div class="tile-grid">
-          <div class="tile-card" onclick="selectService('Party Vlogs')">
+          <div class="tile-card" role="button" tabindex="0" onclick="selectService('Party Vlogs')">
             <div class="tile-meta"><span>01</span><div class="indicator"></div></div>
             <h4>Party Vlogs <span class="tile-price">K60</span></h4>
             <p>High-energy celebration and event tracking engineered with cinematic pacing.</p>
           </div>
-          <div class="tile-card" onclick="selectService('Engagement Vlogs')">
+          <div class="tile-card" role="button" tabindex="0" onclick="selectService('Engagement Vlogs')">
             <div class="tile-meta"><span>02</span><div class="indicator"></div></div>
             <h4>Engagement Vlogs <span class="tile-price">K160</span></h4>
             <p>Timeless visual storytelling built to capture raw romantic milestone emotions.</p>
           </div>
-          <div class="tile-card" onclick="selectService('Advertising')">
+          <div class="tile-card" role="button" tabindex="0" onclick="selectService('Advertising')">
             <div class="tile-meta"><span>03</span><div class="indicator"></div></div>
             <h4>Advertising Production <span class="tile-price">K50</span></h4>
             <p>Engaging short-form clips engineered to make your business stand out on local feeds.</p>
           </div>
-          <div class="tile-card" onclick="selectService('Graduation Vlogs')">
+          <div class="tile-card" role="button" tabindex="0" onclick="selectService('Graduation Vlogs')">
             <div class="tile-meta"><span>04</span><div class="indicator"></div></div>
             <h4>Graduation Vlogs <span class="tile-price">K160</span></h4>
             <p>Honoring your academic milestones with striking composition and depth.</p>
           </div>
-          <div class="tile-card" onclick="selectService('Graphics Design')">
+          <div class="tile-card" role="button" tabindex="0" onclick="selectService('Graphics Design')">
             <div class="tile-meta"><span>05</span><div class="indicator"></div></div>
             <h4>Graphics Design <span class="tile-price">K150</span></h4>
             <p>Bespoke visual identities, professional logos, and structural layout design.</p>
           </div>
-          <div class="tile-card" onclick="selectService('Social Media Management')">
+          <div class="tile-card" role="button" tabindex="0" onclick="selectService('Social Media Management')">
             <div class="tile-meta"><span>06</span><div class="indicator"></div></div>
             <h4>Social Page Management <span class="tile-price">K200</span></h4>
             <p>Complete page curation, content planning, and aesthetic styling to keep you trending.</p>
@@ -197,42 +256,52 @@
       <div class="booking-step" id="step2">
         <h3 class="step-title" id="step2Title">Session <em>Timeline</em></h3>
         <div class="tile-grid" id="durationContainer"></div>
-        <button class="back-btn" onclick="prevStep(1)">← Back to Services</button>
+        <button class="back-btn" type="button" onclick="prevStep(1)">← Back to Services</button>
       </div>
 
       <!-- STEP 3: CONTACT INFORMATION & RECEIPT VALUATION -->
       <div class="booking-step" id="step3">
         <h3 class="step-title">Contact <em>Details</em></h3>
-        
+
         <!-- Live Invoice Receipt Readout Box -->
         <div id="bookingSummaryReceipt" class="receipt-box"></div>
 
         <div class="form-group">
           <!-- Conditional Input Area (Drops down automatically for custom choices) -->
           <div id="customNotesField" style="display: none; margin-bottom: 20px;">
-            <label style="color: var(--gold); margin-bottom: 8px;">Describe your custom project requirements</label>
+            <label for="clientNotes" style="color: var(--gold); margin-bottom: 8px;">Describe your custom project requirements</label>
             <textarea id="clientNotes" placeholder="Provide details here (e.g., location changes, unique graphic requests, or asset files needed)..."></textarea>
           </div>
 
-          <label>Your Name</label>
-          <input type="text" id="clientName" placeholder="e.g. David Chinga">
-          
-          <label>Email Address</label>
-          <input type="email" id="clientEmail" placeholder="name@domain.com">
-          
-          <label>Phone Number</label>
-          <input type="tel" id="clientPhone" placeholder="e.g. 0971234567">
+          <label for="clientName">Your Name</label>
+          <input type="text" id="clientName" autocomplete="name" placeholder="e.g. David Chinga">
+
+          <label for="clientEmail">Email Address</label>
+          <input type="email" id="clientEmail" autocomplete="email" placeholder="name@domain.com">
+
+          <label for="clientPhone">Phone Number</label>
+          <input type="tel" id="clientPhone" autocomplete="tel" inputmode="tel" placeholder="e.g. 0971234567">
+
+          <div class="form-error" id="formError" role="alert"></div>
         </div>
-        
+
         <div class="btn-row">
-          <button class="back-btn" onclick="prevStep(2)">← Back</button>
-          <button class="submit-booking-btn" onclick="submitFinalBooking()">Confirm Booking Inquiry</button>
+          <button class="back-btn" type="button" onclick="prevStep(2)">← Back</button>
+          <button class="submit-booking-btn" id="submitBookingBtn" type="button" onclick="submitFinalBooking()">Confirm Booking Inquiry</button>
         </div>
+      </div>
+
+      <!-- STEP 4: CONFIRMATION -->
+      <div class="booking-step" id="step4">
+        <div class="confirm-mark" aria-hidden="true">✓</div>
+        <h3 class="step-title" id="confirmTitle">Request <em>received</em></h3>
+        <div class="confirm-text" id="confirmText"></div>
+        <button class="submit-booking-btn confirm-close" type="button" onclick="toggleBookingOverlay()">Done</button>
       </div>
 
     </div>
   </div>
 
-  <script src="/main.js"></script>
+  <script src="/main.js" defer></script>
 </body>
 </html>

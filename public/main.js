@@ -2,20 +2,13 @@
  * Twin Shots Graphics — Core Frontend Coordination Engine
  */
 
-// Universal Core Pricing Mapping Array Configuration
-const serviceRegistry = {
-  'Party Vlogs': { base: 60, type: 'hourly' },
-  'Engagement Vlogs': { base: 160, type: 'hourly' },
-  'Graduation Vlogs': { base: 160, type: 'hourly' },
-  'Advertising': { base: 50, type: 'hourly' },
-  'Graphics Design': { base: 150, type: 'flat' },
-  'Social Media Management': { base: 200, type: 'flat' }
-};
+// Services and prices as set in the admin panel, loaded from /api/services
+let servicesList = [];
 
 let bookingData = {
   service: null,
   durationLabel: null,
-  calculatedCost: 0,
+  price: '',
   clientName: null,
   clientEmail: null,
   clientPhone: null,
@@ -29,6 +22,14 @@ function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
   ));
+}
+
+// Asks Cloudinary for a smaller, compressed copy of a photo. Other URLs are left alone.
+function sizedPhoto(url, width) {
+  return String(url ?? '').replace(
+    /^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(?=v\d+\/)/,
+    `$1c_limit,w_${width},f_auto,q_auto/`
+  );
 }
 
 // Makes a URL safe to use inside CSS url('...').
@@ -69,10 +70,10 @@ function initializeDynamicHero(settings) {
   const rightFrame = document.querySelector('.hero-half.right .hero-frame');
 
   if (settings.hero_left && leftFrame) {
-    leftFrame.style.backgroundImage = `url('${cssUrl(settings.hero_left)}')`;
+    leftFrame.style.backgroundImage = `url('${cssUrl(sizedPhoto(settings.hero_left, 1600))}')`;
   }
   if (settings.hero_right && rightFrame) {
-    rightFrame.style.backgroundImage = `url('${cssUrl(settings.hero_right)}')`;
+    rightFrame.style.backgroundImage = `url('${cssUrl(sizedPhoto(settings.hero_right, 1600))}')`;
   }
 }
 
@@ -92,7 +93,7 @@ async function initializeDynamicGallery() {
           'Recent photography work by Twin Shots Graphics, Mongu';
         return `
           <figure class="gallery-item">
-            <img src="${escapeHtml(item.image_url)}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async">
+            <img src="${escapeHtml(sizedPhoto(item.image_url, 1000))}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async">
             ${item.title ? `<figcaption>${escapeHtml(item.title)}</figcaption>` : ''}
           </figure>`;
       }).join('');
@@ -108,12 +109,19 @@ async function initializeServices() {
   try {
     const res = await fetch('/api/services');
     if (!res.ok) throw new Error('Services request failed');
-    const services = await res.json();
+    const services = (await res.json()).map(svc => ({
+      ...svc,
+      title: (svc.title || '').trim(),
+      subtitle: (svc.subtitle || '').trim(),
+      price_label: (svc.price_label || '').trim()
+    }));
+    servicesList = services;
+    renderBookingServices();
 
     grid.innerHTML = services.map((svc, i) => `
       <div class="service-card" role="button" tabindex="0" data-service="${escapeHtml(svc.title)}"
            aria-label="Book ${escapeHtml(svc.title)}${svc.price_label ? ', ' + escapeHtml(svc.price_label) : ''}">
-        <div class="service-card-image${svc.image_url ? ' has-image' : ''}" style="${svc.image_url ? `background-image:url('${escapeHtml(cssUrl(svc.image_url))}')` : ''}">
+        <div class="service-card-image${svc.image_url ? ' has-image' : ''}" style="${svc.image_url ? `background-image:url('${escapeHtml(cssUrl(sizedPhoto(svc.image_url, 800)))}')` : ''}">
           <span class="num">${String(i + 1).padStart(2, '0')}</span>
         </div>
         <div class="service-card-body">
@@ -130,14 +138,32 @@ async function initializeServices() {
   } catch (err) {
     console.error('Failed to load services:', err);
     grid.innerHTML = '';
+    renderBookingServices();
   }
+}
+
+// Step 1 of the booking panel: the same services and prices as the homepage cards
+function renderBookingServices() {
+  const container = document.getElementById('bookingServices');
+  if (!container) return;
+  if (!servicesList.length) {
+    container.innerHTML = '<p class="booking-note">We couldn\'t load our services right now. Please call us on <a class="gold" href="tel:+260977750399">+260 977 750 399</a>.</p>';
+    return;
+  }
+  container.innerHTML = servicesList.map((svc, i) => `
+    <div class="tile-card" role="button" tabindex="0" data-service="${escapeHtml(svc.title)}">
+      <div class="tile-meta"><span>${String(i + 1).padStart(2, '0')}</span><div class="indicator"></div></div>
+      <h4>${escapeHtml(svc.title)} <span class="tile-price">${escapeHtml(svc.price_label || 'Quote')}</span></h4>
+      ${svc.subtitle ? `<p>${escapeHtml(svc.subtitle)}</p>` : ''}
+    </div>
+  `).join('');
 }
 
 function initializeFounderPhotos(settings) {
   document.querySelectorAll('.founder-photo-frame[data-img-key]').forEach(frame => {
     const key = frame.dataset.imgKey;
     if (settings[key]) {
-      frame.style.backgroundImage = `url('${cssUrl(settings[key])}')`;
+      frame.style.backgroundImage = `url('${cssUrl(sizedPhoto(settings[key], 400))}')`;
     }
   });
 
@@ -210,6 +236,16 @@ function initializeRevealOnScroll() {
 
 function initializeOverlayBehaviour() {
   const overlay = document.getElementById('bookingOverlay');
+
+  // Booking panel choices (step 1: service, step 2: standard or custom)
+  document.getElementById('bookingServices')?.addEventListener('click', (e) => {
+    const tile = e.target.closest('[data-service]');
+    if (tile) selectService(tile.dataset.service);
+  });
+  document.getElementById('durationContainer')?.addEventListener('click', (e) => {
+    const tile = e.target.closest('[data-layout]');
+    if (tile) selectLayout(tile.dataset.layout, tile.dataset.price);
+  });
 
   // Click on the dimmed backdrop closes the panel
   if (overlay) {
@@ -289,93 +325,41 @@ function selectService(serviceName) {
   const container = document.getElementById('durationContainer');
   if (!container || !titleEl) return;
 
-  container.innerHTML = '';
-  const itemConfig = serviceRegistry[serviceName] || { base: 0, type: 'flat', custom: true };
+  const svc = servicesList.find(item => item.title === serviceName);
+  const price = svc ? svc.price_label : '';
 
-  if (itemConfig.custom) {
-    titleEl.innerHTML = "Request a <em>Custom Quote</em>";
-    container.innerHTML = `
-      <div class="tile-card" role="button" tabindex="0" onclick="selectDuration('Custom Quote Request', 0, true)">
+  titleEl.innerHTML = price ? 'Choose your <em>Option</em>' : 'Request a <em>Custom Quote</em>';
+  container.innerHTML = `
+    ${price ? `
+      <div class="tile-card" role="button" tabindex="0" data-layout="Standard Booking" data-price="${escapeHtml(price)}">
         <div class="tile-meta"><span>A</span><div class="indicator"></div></div>
-        <h4>Tell us what you need <span class="tile-price">Quote</span></h4>
-        <p>This is a newer offering — add any details below and we'll confirm pricing with you directly.</p>
-      </div>
-    `;
-  } else if (itemConfig.type === 'hourly') {
-    titleEl.innerHTML = "Select Session <em>Hours</em>";
-    container.innerHTML = `
-      <div class="tile-card" role="button" tabindex="0" onclick="selectDuration('Standard Session (Base 3 Hours)', ${itemConfig.base})">
-        <div class="tile-meta"><span>A</span><div class="indicator"></div></div>
-        <h4>Standard Session (3 Hours Max) <span class="tile-price">K${itemConfig.base}</span></h4>
-        <p>Includes high-contrast principal tracking coverage and fully optimized final master clips.</p>
-      </div>
-      <div class="tile-card" role="button" tabindex="0" onclick="selectDuration('Extended Session (4 Hours Total)', ${itemConfig.base + 50})">
-        <div class="tile-meta"><span>B</span><div class="indicator"></div></div>
-        <h4>Extended Coverage (4 Hours) <span class="tile-price">K${itemConfig.base + 50}</span></h4>
-        <p>Standard base timeline plus 1 extra execution hour (Flat K50 surcharge applied).</p>
-      </div>
-      <div class="tile-card" role="button" tabindex="0" onclick="selectDuration('Extended Session (5 Hours Total)', ${itemConfig.base + 100})">
-        <div class="tile-meta"><span>C</span><div class="indicator"></div></div>
-        <h4>Extended Coverage (5 Hours) <span class="tile-price">K${itemConfig.base + 100}</span></h4>
-        <p>Standard base timeline plus 2 extra execution hours (Flat K100 surcharge applied).</p>
-      </div>
-      <div class="tile-card" role="button" tabindex="0" onclick="selectDuration('Custom Open Timeline Target', ${itemConfig.base}, true)">
-        <div class="tile-meta"><span>D</span><div class="indicator"></div></div>
-        <h4>Other / Custom Complex Requirement <span class="tile-price">Quote</span></h4>
-        <p>Select this for custom hour distributions, fast-turnaround requests, or travel setups.</p>
-      </div>
-    `;
-  } else {
-    titleEl.innerHTML = "Confirm Project <em>Scope</em>";
-    container.innerHTML = `
-      <div class="tile-card" role="button" tabindex="0" onclick="selectDuration('Standard Flat Project Contract', ${itemConfig.base})">
-        <div class="tile-meta"><span>A</span><div class="indicator"></div></div>
-        <h4>Standard Project Scope <span class="tile-price">K${itemConfig.base}</span></h4>
-        <p>Delivers clean baseline files engineered exactly to initial design profiles and criteria.</p>
-      </div>
-      <div class="tile-card" role="button" tabindex="0" onclick="selectDuration('Custom Scope Assignment', ${itemConfig.base}, true)">
-        <div class="tile-meta"><span>B</span><div class="indicator"></div></div>
-        <h4>Other / Custom Scope Requirements <span class="tile-price">Quote</span></h4>
-        <p>Select this to outline high-volume design packages, complex campaigns, or continuous asset updates.</p>
-      </div>
-    `;
-  }
+        <h4>Standard Booking <span class="tile-price">${escapeHtml(price)}</span></h4>
+        <p>Our listed rate. We'll confirm the details and final price with you.</p>
+      </div>` : ''}
+    <div class="tile-card" role="button" tabindex="0" data-layout="Custom Quote Request" data-price="">
+      <div class="tile-meta"><span>${price ? 'B' : 'A'}</span><div class="indicator"></div></div>
+      <h4>Custom Request <span class="tile-price">Quote</span></h4>
+      <p>Need extra hours, travel, a fast turnaround or something different? Tell us and we'll send you a quote.</p>
+    </div>
+  `;
 
   showStep(2);
 }
 
-function selectDuration(label, priceCost, isCustom = false) {
+// An empty price means the client wants a custom quote
+function selectLayout(label, price) {
   bookingData.durationLabel = label;
-  bookingData.calculatedCost = priceCost;
+  bookingData.price = price;
 
   const notesField = document.getElementById('customNotesField');
-  if (isCustom) {
-    if (notesField) notesField.style.display = 'block';
-    bookingData.calculatedCost = 0;
-  } else {
-    if (notesField) notesField.style.display = 'none';
-    const clientNotesInput = document.getElementById('clientNotes');
-    if (clientNotesInput) clientNotesInput.value = '';
-  }
+  if (notesField) notesField.style.display = price ? 'none' : 'block';
+  if (price) document.getElementById('clientNotes').value = '';
 
-  // Compute Live Frontend Calculation Summary Box
-  const receiptContainer = document.getElementById('bookingSummaryReceipt');
-  if (!receiptContainer) return;
-
-  const serviceText = escapeHtml(bookingData.service);
-  if (bookingData.calculatedCost > 0) {
-    receiptContainer.innerHTML = `
-      <div class="receipt-row"><span>Service Type:</span><b>${serviceText}</b></div>
-      <div class="receipt-row"><span>Selected Layout:</span><b>${escapeHtml(label)}</b></div>
-      <div class="receipt-row total"><span>Estimated Price:</span><strong>ZMW ${bookingData.calculatedCost}</strong></div>
-    `;
-  } else {
-    receiptContainer.innerHTML = `
-      <div class="receipt-row"><span>Service Type:</span><b>${serviceText}</b></div>
-      <div class="receipt-row"><span>Selected Layout:</span><b>Custom / Other</b></div>
-      <div class="receipt-row total"><span>Estimated Price:</span><strong>Pending Custom Admin Quote</strong></div>
-    `;
-  }
+  document.getElementById('bookingSummaryReceipt').innerHTML = `
+    <div class="receipt-row"><span>Service Type:</span><b>${escapeHtml(bookingData.service)}</b></div>
+    <div class="receipt-row"><span>Selected Option:</span><b>${escapeHtml(label)}</b></div>
+    <div class="receipt-row total"><span>Listed Price:</span><strong>${escapeHtml(price || 'We will send a quote')}</strong></div>
+  `;
 
   setFormError('');
   showStep(3);
@@ -422,16 +406,13 @@ async function submitFinalBooking() {
   }
   setFormError('');
 
-  // Format price field correctly for text storage standard
-  const finalCostPayload = bookingData.calculatedCost > 0 ? `K${bookingData.calculatedCost}` : 'Quote Pending';
-
   const payload = {
     client_name: bookingData.clientName,
     client_phone: bookingData.clientPhone,
     client_email: bookingData.clientEmail,
     service_id: bookingData.service,
     layout_label: bookingData.durationLabel,
-    calculated_cost: finalCostPayload,
+    calculated_cost: bookingData.price || 'Quote Pending',
     custom_notes: bookingData.customNotes
   };
 
@@ -456,8 +437,8 @@ async function submitFinalBooking() {
     await response.json();
 
     const lines = [`Thank you, <b>${name}</b>. Your request for <b>${service}</b> has been logged in our system.`];
-    if (bookingData.calculatedCost > 0) {
-      lines.push(`Estimated session cost: <b class="gold">ZMW ${bookingData.calculatedCost}</b>`);
+    if (bookingData.price) {
+      lines.push(`Listed price: <b class="gold">${escapeHtml(bookingData.price)}</b>`);
     } else {
       lines.push('Our studio team will review your notes and prepare an accurate custom quote.');
     }
@@ -486,7 +467,7 @@ async function submitFinalBooking() {
 }
 
 function clearBookingState() {
-  bookingData = { service: null, durationLabel: null, calculatedCost: 0, clientName: null, clientEmail: null, clientPhone: null, customNotes: null };
+  bookingData = { service: null, durationLabel: null, price: '', clientName: null, clientEmail: null, clientPhone: null, customNotes: null };
   document.getElementById('clientName').value = '';
   document.getElementById('clientEmail').value = '';
   document.getElementById('clientPhone').value = '';
@@ -497,7 +478,5 @@ function clearBookingState() {
 
 // Global hook exposures for embedded HTML inline clicks
 window.toggleBookingOverlay = toggleBookingOverlay;
-window.selectService = selectService;
-window.selectDuration = selectDuration;
 window.prevStep = prevStep;
 window.submitFinalBooking = submitFinalBooking;

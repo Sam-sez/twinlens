@@ -711,6 +711,12 @@ nav.menu-open .nav-toggle span:last-child { top: 18px; transform: rotate(-45deg)
 .form-group input[aria-invalid="true"] { border-color: #E0846A; }
 .submit-booking-btn:disabled { opacity: 0.6; cursor: wait; }
 
+/* Booking tiles: keep prices on one line */
+.tile-card h4 { gap: 16px; }
+.tile-price { white-space: nowrap; }
+.booking-note { color: var(--stone); font-size: 14px; line-height: 1.7; }
+.booking-note .gold { color: var(--gold); }
+
 /* Booking confirmation step */
 #step4 { align-items: flex-start; }
 .confirm-mark {

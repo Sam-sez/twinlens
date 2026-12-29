@@ -6,7 +6,7 @@
 
   <!-- PRIMARY SEO -->
   <title>Twin Shots Graphics | Photography &amp; Videography in Mongu, Zambia</title>
-  <meta name="description" content="Twin Shots Graphics is a photography and videography studio in Mongu, Zambia: party, engagement and graduation vlogs, advertising, graphic design and social media management. Book online.">
+  <meta name="description" content="Twin Shots Graphics is a photography and videography studio in Mongu, Zambia: party, engagement and graduation vlogs, graphic design and social media management. Book online.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="author" content="Twin Shots Graphics">
   <link rel="canonical" href="%%SITE_URL%%/">
@@ -20,7 +20,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Twin Shots Graphics">
   <meta property="og:title" content="Twin Shots Graphics | Photography &amp; Videography in Mongu">
-  <meta property="og:description" content="Two photographers, one brand. Party, engagement and graduation vlogs, advertising, graphic design and social media management in Mongu, Zambia.">
+  <meta property="og:description" content="Two photographers, one brand. Party, engagement and graduation vlogs, graphic design and social media management in Mongu, Zambia.">
   <meta property="og:url" content="%%SITE_URL%%/">
   <meta property="og:image" content="%%OG_IMAGE%%">
   <meta property="og:image:secure_url" content="%%OG_IMAGE%%">
@@ -33,7 +33,7 @@
   <!-- TWITTER / X CARD -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Twin Shots Graphics | Photography &amp; Videography in Mongu">
-  <meta name="twitter:description" content="Two photographers, one brand. Vlogs, advertising, graphic design and social media management in Mongu, Zambia.">
+  <meta name="twitter:description" content="Two photographers, one brand. Vlogs, graphic design and social media management in Mongu, Zambia.">
   <meta name="twitter:image" content="%%OG_IMAGE%%">
   <meta name="twitter:image:alt" content="Twin Shots Graphics: photography and videography studio in Mongu, Zambia">
 
@@ -147,7 +147,7 @@
         <span class="eyebrow">Expertise</span>
         <h2 id="servicesHeading">Core Creative Formats</h2>
       </div>
-      <p>Tap any format below to configure your project layout and instantly calculate session rates.</p>
+      <p>Tap any format below to see its rate and request a booking.</p>
     </div>
 
     <div class="services-grid" id="servicesGrid">
@@ -218,37 +218,8 @@
       <!-- STEP 1: SERVICE SELECTION -->
       <div class="booking-step active" id="step1">
         <h3 class="step-title">Select a <em>Service</em></h3>
-        <div class="tile-grid">
-          <div class="tile-card" role="button" tabindex="0" onclick="selectService('Party Vlogs')">
-            <div class="tile-meta"><span>01</span><div class="indicator"></div></div>
-            <h4>Party Vlogs <span class="tile-price">K60</span></h4>
-            <p>High-energy celebration and event tracking engineered with cinematic pacing.</p>
-          </div>
-          <div class="tile-card" role="button" tabindex="0" onclick="selectService('Engagement Vlogs')">
-            <div class="tile-meta"><span>02</span><div class="indicator"></div></div>
-            <h4>Engagement Vlogs <span class="tile-price">K160</span></h4>
-            <p>Timeless visual storytelling built to capture raw romantic milestone emotions.</p>
-          </div>
-          <div class="tile-card" role="button" tabindex="0" onclick="selectService('Advertising')">
-            <div class="tile-meta"><span>03</span><div class="indicator"></div></div>
-            <h4>Advertising Production <span class="tile-price">K50</span></h4>
-            <p>Engaging short-form clips engineered to make your business stand out on local feeds.</p>
-          </div>
-          <div class="tile-card" role="button" tabindex="0" onclick="selectService('Graduation Vlogs')">
-            <div class="tile-meta"><span>04</span><div class="indicator"></div></div>
-            <h4>Graduation Vlogs <span class="tile-price">K160</span></h4>
-            <p>Honoring your academic milestones with striking composition and depth.</p>
-          </div>
-          <div class="tile-card" role="button" tabindex="0" onclick="selectService('Graphics Design')">
-            <div class="tile-meta"><span>05</span><div class="indicator"></div></div>
-            <h4>Graphics Design <span class="tile-price">K150</span></h4>
-            <p>Bespoke visual identities, professional logos, and structural layout design.</p>
-          </div>
-          <div class="tile-card" role="button" tabindex="0" onclick="selectService('Social Media Management')">
-            <div class="tile-meta"><span>06</span><div class="indicator"></div></div>
-            <h4>Social Page Management <span class="tile-price">K200</span></h4>
-            <p>Complete page curation, content planning, and aesthetic styling to keep you trending.</p>
-          </div>
+        <div class="tile-grid" id="bookingServices">
+          <!-- Populated by main.js from /api/services, so prices always match the admin panel -->
         </div>
       </div>
 

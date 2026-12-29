@@ -32,7 +32,7 @@ Before this change, the homepage had only a `<title>` tag. There was no descript
 
 **Missing:** The title used the old name and only said "Photography in Mongu". There was no `<meta name="description">`, so Google made up its own snippet from whatever text it found.
 
-**Fix:** The new title puts the brand first, then the main services and the location, in about 63 characters, which is roughly what Google shows before cutting off. The description names every service (party, engagement and graduation vlogs, advertising, graphic design, social media management), says "Mongu, Zambia" and ends with a call to action ("Book online"), all within the ~160 characters Google shows.
+**Fix:** The new title puts the brand first, then the main services and the location, in about 63 characters, which is roughly what Google shows before cutting off. The description names every service (party, engagement and graduation vlogs, graphic design, social media management), says "Mongu, Zambia" and ends with a call to action ("Book online"), all within the ~160 characters Google shows.
 
 A `robots` meta tag with `max-image-preview:large` lets Google show big image thumbnails in results.
 
@@ -84,7 +84,7 @@ After deploying, check the preview with:
   - phone and two `contactPoint`s (Clive and Lucky)
   - address: Mongu, Western Province, ZM; `areaServed`: Mongu and Zambia
   - `founder`: both founders, using the names and roles saved in the admin panel
-  - `priceRange` (K50 – K200) and `currenciesAccepted` (ZMW)
+  - `priceRange` (worked out from the service prices in the admin panel) and `currenciesAccepted` (ZMW)
   - `hasOfferCatalog`: every service from the database with its subtitle and price label, so a service added in the admin panel shows up here automatically
 - **`WebSite`**, linked to the business as its publisher.
 

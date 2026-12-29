@@ -60,6 +60,18 @@ async function loadSeoData() {
   return seoCache.data;
 }
 
+// "K150 – K1500", worked out from the prices set in the admin panel
+function priceRange(services) {
+  const prices = services
+    .map(s => String(s.price_label || '').replace(/,/g, '').match(/\d+(\.\d+)?/))
+    .filter(Boolean)
+    .map(m => Number(m[0]));
+  if (!prices.length) return null;
+  const min = Math.min(...prices);
+  const max = Math.max(...prices);
+  return min === max ? `K${min}` : `K${min} – K${max}`;
+}
+
 function buildJsonLd(base, ogImage, { settings, services }) {
   const founders = [1, 2].map(n => ({
     '@type': 'Person',
@@ -72,12 +84,12 @@ function buildJsonLd(base, ogImage, { settings, services }) {
     '@type': 'ProfessionalService',
     '@id': `${base}/#business`,
     name: BUSINESS_NAME,
-    description: 'Photography, videography and graphic design studio in Mongu, Zambia, offering party, engagement and graduation vlogs, advertising production, graphic design and social media management.',
+    description: 'Photography, videography and graphic design studio in Mongu, Zambia, offering party, engagement and graduation vlogs, graphic design and social media management.',
     url: `${base}/`,
     image: ogImage,
     logo: `${base}/apple-touch-icon.png`,
     telephone: '+260977750399',
-    priceRange: 'K50 – K200',
+    ...(priceRange(services) ? { priceRange: priceRange(services) } : {}),
     currenciesAccepted: 'ZMW',
     address: {
       '@type': 'PostalAddress',
@@ -105,10 +117,10 @@ function buildJsonLd(base, ogImage, { settings, services }) {
         '@type': 'Offer',
         itemOffered: {
           '@type': 'Service',
-          name: s.title,
-          ...(s.subtitle ? { description: s.subtitle } : {})
+          name: s.title.trim(),
+          ...(s.subtitle ? { description: s.subtitle.trim() } : {})
         },
-        ...(s.price_label ? { description: s.price_label } : {})
+        ...(s.price_label ? { description: s.price_label.trim() } : {})
       }))
     };
   }
@@ -134,7 +146,7 @@ async function renderIndex(req, res) {
   const html = INDEX_TEMPLATE
     .replace(/%%SITE_URL%%/g, escapeAttr(base))
     .replace(/%%OG_IMAGE%%/g, escapeAttr(ogImage))
-    .replace('%%JSON_LD%%', buildJsonLd(base, ogImage, data));
+    .replace('%%JSON_LD%%', () => buildJsonLd(base, ogImage, data));
   res.set('Cache-Control', 'no-cache');
   res.type('html').send(html);
 }
